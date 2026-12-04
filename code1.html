@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Sua biblioteca pessoal de músicas, em um só lugar."
+    >
+    <title>Minhas músicas</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="Navegação principal">
+        <a class="brand" href="#" aria-label="Minhas músicas — início">
+          <span class="brand-icon" aria-hidden="true">♫</span>
+          <span>Minhas músicas</span>
+        </a>
+
+        <nav class="navigation" aria-label="Biblioteca">
+          <a class="navigation-link is-active" href="#biblioteca" aria-current="page">
+            <span aria-hidden="true">⌂</span>
+            Início
+          </a>
+          <a class="navigation-link" href="#suas-musicas">
+            <span aria-hidden="true">♫</span>
+            Sua biblioteca
+          </a>
+        </nav>
+
+        <section class="sidebar-section" aria-labelledby="playlists-heading">
+          <h2 id="playlists-heading">Suas playlists</h2>
+          <p class="sidebar-hint">Suas playlists aparecerão aqui.</p>
+        </section>
+      </aside>
+
+      <main id="biblioteca" class="main-content">
+        <header class="topbar">
+          <p class="welcome">Seu espaço para ouvir</p>
+          <label class="search">
+            <span class="visually-hidden">Buscar músicas</span>
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Buscar músicas..."
+              autocomplete="off"
+            >
+          </label>
+        </header>
+
+        <section class="library-section" id="suas-musicas" aria-labelledby="library-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Sua coleção</p>
+              <h1 id="library-heading">Sua biblioteca</h1>
+              <p class="section-description">
+                Adicione seus arquivos de áudio para montar sua coleção.
+              </p>
+            </div>
+
+          </div>
+
+          <form class="upload-form" id="upload-form">
+            <div class="form-heading">
+              <span class="form-icon" aria-hidden="true">✦</span>
+              <div>
+                <h2>Adicione uma faixa</h2>
+                <p>Personalize como ela aparece na sua biblioteca.</p>
+              </div>
+            </div>
+
+            <div class="form-fields">
+              <label class="field field-file" for="audio-file">
+                <span>Arquivo de áudio</span>
+                <input
+                  id="audio-file"
+                  name="audio-file"
+                  type="file"
+                  accept="audio/*"
+                  required
+                >
+              </label>
+
+              <label class="field" for="track-title">
+                <span>Nome da música</span>
+                <input
+                  id="track-title"
+                  name="track-title"
+                  type="text"
+                  maxlength="100"
+                  placeholder="Como você quer chamar essa faixa?"
+                  required
+                >
+              </label>
+
+              <label class="field field-context" for="track-context">
+                <span>Contexto <span class="optional">(opcional)</span></span>
+                <textarea
+                  id="track-context"
+                  name="track-context"
+                  rows="2"
+                  maxlength="500"
+                  placeholder="Uma lembrança, uma vibe ou qualquer coisa que queira guardar..."
+                ></textarea>
+              </label>
+            </div>
+
+            <div class="form-footer">
+              <p class="upload-help" id="upload-help">
+                Por enquanto, as faixas ficam disponíveis apenas enquanto esta página estiver aberta.
+              </p>
+              <button class="upload-button" type="submit">
+                <span aria-hidden="true">＋</span>
+                Adicionar à biblioteca
+              </button>
+            </div>
+          </form>
+
+          <div class="music-list" aria-live="polite">
+            <div class="music-list-header" aria-hidden="true">
+              <span>#</span>
+              <span>Música</span>
+              <span>Contexto</span>
+              <span>Duração</span>
+            </div>
+            <div class="empty-state" id="empty-state">
+              <span class="empty-state-icon" aria-hidden="true">♫</span>
+              <h2>Nenhuma música por aqui ainda</h2>
+              <p>Adicione uma faixa e conte a história por trás dela.</p>
+            </div>
+            <ol class="track-list" id="track-list" aria-label="Lista de músicas"></ol>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="player" aria-label="Reprodutor de áudio">
+      <div class="now-playing">
+        <span class="now-playing-art" aria-hidden="true">♫</span>
+        <div>
+          <p class="now-playing-title" id="now-playing-title">Nenhuma música selecionada</p>
+          <p class="now-playing-artist" id="now-playing-artist">Adicione uma música para começar</p>
+        </div>
+      </div>
+      <audio id="audio-player" controls preload="metadata">
+        Seu navegador não oferece suporte à reprodução de áudio.
+      </audio>
+      <div class="player-spacer" aria-hidden="true"></div>
+      <p class="visually-hidden" id="player-status" role="status"></p>
+    </footer>
+  </body>
+</html>
