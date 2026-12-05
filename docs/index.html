@@ -9,7 +9,8 @@
     >
     <title>Minhas músicas</title>
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script type="module" src="app.js"></script>
   </head>
   <body>
     <div class="app">
@@ -30,9 +31,23 @@
           </a>
         </nav>
 
-        <section class="sidebar-section" aria-labelledby="playlists-heading">
-          <h2 id="playlists-heading">Suas playlists</h2>
-          <p class="sidebar-hint">Suas playlists aparecerão aqui.</p>
+        <section class="account-bar" id="account-bar" hidden>
+          <div>
+            <p class="account-label">Conectado como</p>
+            <p class="account-name" id="current-nickname"></p>
+          </div>
+          <button class="text-button" id="logout-button" type="button">Sair</button>
+        </section>
+
+        <section class="chat-panel" id="chat-panel" hidden aria-labelledby="chat-heading">
+          <h2 id="chat-heading">Chat geral</h2>
+          <p class="chat-status" id="chat-status">Entre para conversar com a comunidade.</p>
+          <ol class="chat-messages" id="chat-messages" aria-live="polite" aria-label="Mensagens do chat"></ol>
+          <form class="chat-form" id="chat-form">
+            <label class="visually-hidden" for="chat-input">Mensagem para o chat</label>
+            <input id="chat-input" type="text" maxlength="1000" autocomplete="off" placeholder="Escreva uma mensagem..." required>
+            <button type="submit" aria-label="Enviar mensagem">Enviar</button>
+          </form>
         </section>
       </aside>
 
@@ -51,7 +66,41 @@
           </label>
         </header>
 
-        <section class="library-section" id="suas-musicas" aria-labelledby="library-heading">
+        <section class="auth-panel" id="auth-panel" aria-labelledby="auth-heading">
+          <p class="eyebrow">Sua conta</p>
+          <h1 id="auth-heading">Entre na sua comunidade</h1>
+          <p class="section-description">Crie uma conta ou entre com seu nickname e senha.</p>
+          <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+          <div class="auth-forms">
+            <form class="auth-form" id="register-form">
+              <h2>Criar conta</h2>
+              <label class="field" for="register-nickname">
+                <span>Nickname</span>
+                <input id="register-nickname" name="nickname" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required>
+              </label>
+              <label class="field" for="register-password">
+                <span>Senha</span>
+                <input id="register-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+              </label>
+              <p class="field-hint">Use pelo menos 12 caracteres. Não reutilize uma senha de outro serviço.</p>
+              <button class="upload-button" type="submit">Cadastrar</button>
+            </form>
+            <form class="auth-form" id="login-form">
+              <h2>Já tem conta?</h2>
+              <label class="field" for="login-nickname">
+                <span>Nickname</span>
+                <input id="login-nickname" name="nickname" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required>
+              </label>
+              <label class="field" for="login-password">
+                <span>Senha</span>
+                <input id="login-password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+              </label>
+              <button class="upload-button" type="submit">Entrar</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="library-section" id="suas-musicas" aria-labelledby="library-heading" hidden>
           <div class="section-heading">
             <div>
               <p class="eyebrow">Sua coleção</p>
@@ -109,8 +158,8 @@
             </div>
 
             <div class="form-footer">
-              <p class="upload-help" id="upload-help">
-                Por enquanto, as faixas ficam disponíveis apenas enquanto esta página estiver aberta.
+              <p class="upload-help" id="upload-help" aria-live="polite">
+                As faixas ficam salvas na sua conta e disponíveis quando você entrar em outro dispositivo.
               </p>
               <button class="upload-button" type="submit">
                 <span aria-hidden="true">＋</span>
@@ -125,6 +174,7 @@
               <span>Música</span>
               <span>Contexto</span>
               <span>Duração</span>
+              <span>Ações</span>
             </div>
             <div class="empty-state" id="empty-state">
               <span class="empty-state-icon" aria-hidden="true">♫</span>
@@ -132,6 +182,77 @@
               <p>Adicione uma faixa e conte a história por trás dela.</p>
             </div>
             <ol class="track-list" id="track-list" aria-label="Lista de músicas"></ol>
+          </div>
+        </section>
+
+        <section class="editor-panel" id="audio-editor" aria-labelledby="editor-heading" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Estúdio</p>
+              <h2 id="editor-heading">Gravador e editor</h2>
+              <p class="section-description">Grave, recorte, divida e salve versões na sua biblioteca.</p>
+            </div>
+          </div>
+
+          <div class="editor-card">
+            <div class="record-controls">
+              <button class="upload-button" id="record-start" type="button">Iniciar gravação</button>
+              <button class="secondary-button" id="record-stop" type="button" disabled>Parar gravação</button>
+              <span id="record-status" role="status" aria-live="polite">A gravação solicita acesso ao microfone e exporta em WAV.</span>
+            </div>
+
+            <div class="editor-source">
+              <label class="field" for="editor-track">
+                <span>Abrir faixa da biblioteca</span>
+                <select id="editor-track">
+                  <option value="">Selecione uma faixa salva</option>
+                </select>
+              </label>
+              <label class="field field-file" for="editor-file">
+                <span>Ou escolher um arquivo</span>
+                <input id="editor-file" type="file" accept="audio/*">
+              </label>
+            </div>
+
+            <audio id="editor-preview" controls preload="metadata"></audio>
+
+            <div class="editor-controls">
+              <label class="field" for="trim-start">
+                <span>Início (s)</span>
+                <input id="trim-start" type="number" min="0" step="0.01" value="0" disabled>
+              </label>
+              <label class="field" for="trim-end">
+                <span>Fim (s)</span>
+                <input id="trim-end" type="number" min="0" step="0.01" value="0" disabled>
+              </label>
+              <label class="field" for="split-point">
+                <span>Dividir em (s)</span>
+                <input id="split-point" type="number" min="0" step="0.01" value="0" disabled>
+              </label>
+              <label class="field" for="editor-volume">
+                <span>Volume (<output id="volume-value">100%</output>)</span>
+                <input id="editor-volume" type="range" min="0" max="200" value="100" disabled>
+              </label>
+              <label class="field" for="fade-in">
+                <span>Fade-in (s)</span>
+                <input id="fade-in" type="number" min="0" max="10" step="0.1" value="0" disabled>
+              </label>
+              <label class="field" for="fade-out">
+                <span>Fade-out (s)</span>
+                <input id="fade-out" type="number" min="0" max="10" step="0.1" value="0" disabled>
+              </label>
+            </div>
+
+            <label class="field editor-title-field" for="editor-title">
+              <span>Nome para a versão editada</span>
+              <input id="editor-title" type="text" maxlength="100" placeholder="Nome da faixa editada" disabled>
+            </label>
+            <p class="editor-status" id="editor-status" role="status" aria-live="polite"></p>
+            <div class="editor-actions">
+              <button class="upload-button" id="save-cut" type="button" disabled>Salvar corte na biblioteca</button>
+              <button class="secondary-button" id="save-split" type="button" disabled>Dividir e salvar duas partes</button>
+              <button class="secondary-button" id="download-cut" type="button" disabled>Baixar corte WAV</button>
+            </div>
           </div>
         </section>
       </main>
