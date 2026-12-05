@@ -1,44 +1,34 @@
 # Watlab
 
-Aplicação de biblioteca musical com cadastro por nickname, chat geral em tempo real e ferramentas de gravação/edição de áudio.
+Biblioteca de áudio com reprodução, gravação e edição simples no navegador.
 
-## Rodar localmente
+## Publicar gratuitamente no GitHub Pages
 
-Requisitos: Node.js 20+ e Docker Compose.
+Esta versão é um site estático. O GitHub Pages não executa o servidor Node.js: cadastro/login, chat geral e sincronização entre dispositivos ficam desativados. As faixas são guardadas no IndexedDB do mesmo navegador e dispositivo; limpar os dados do site pode apagá-las.
 
-1. Copie `.env.example` para `.env` e substitua `POSTGRES_PASSWORD` e `SESSION_SECRET`. Gere um segredo de sessão com `openssl rand -base64 48` e não o compartilhe.
-2. Inicie o PostgreSQL: `docker compose up -d database`.
-3. Instale as dependências: `npm ci`.
-4. Inicie a aplicação: `npm run dev`.
-5. Abra `http://localhost:3000`. As tabelas são criadas automaticamente na primeira inicialização.
+1. Envie as alterações para a branch `main`.
+2. No repositório, abra **Settings → Pages** e selecione **GitHub Actions** como fonte de publicação.
+3. Abra **Actions**, aguarde a execução de **Deploy GitHub Pages** e clique no endereço publicado. O endereço esperado para este repositório é `https://eodan0.github.io/watlab/`.
 
-O navegador precisa de HTTPS para liberar o microfone fora de `localhost`. O gravador cria WAV, o editor trabalha com faixas de até 10 minutos e os cortes/divisões são enviados à conta só depois de salvar.
+O workflow publica somente a pasta `docs/`. Não são necessárias contas no Neon, Cloudflare ou Render para esta versão.
 
-## Hospedagem gratuita para testes
+## Recursos disponíveis
 
-O GitHub Pages publica arquivos estáticos e não executa o servidor Node.js nem o PostgreSQL. Para manter cadastro, chat e biblioteca, o projeto inclui um blueprint para hospedar o app completo no Render Free, usar Neon Free para PostgreSQL e Cloudflare R2 para os arquivos. O Render servirá a interface e a API pela mesma origem, preservando a sessão segura.
+- Biblioteca local com busca, reprodução, edição e exclusão de faixas.
+- Gravação pelo microfone em WAV.
+- Cortes, divisão em duas partes, volume e fades; arquivos editados podem ser salvos na biblioteca local ou baixados.
+- Faixas de até 50 MB e edição de até 10 minutos. O navegador também pode impor limites de armazenamento menores.
 
-Os planos gratuitos têm limites e não oferecem disponibilidade de produção: o Render suspende o app após 15 minutos sem tráfego e pode levar cerca de um minuto para voltar. O sistema de arquivos do Render é temporário; por isso, os uploads ficam em um bucket R2 privado. O limite de armazenamento do app é 500 MB por conta e 8 GB no total. O R2 inclui uma cota gratuita mensal; exceder cotas ou limites dos provedores pode suspender serviços ou gerar cobrança. Confira os termos atuais antes de ativar.
+O microfone exige HTTPS (fornecido pelo GitHub Pages) ou `localhost` durante o desenvolvimento. Os dados não são enviados a um servidor e não acompanham o usuário para outro navegador ou dispositivo.
 
-### Preparar contas e implantar
+## Desenvolvimento local
 
-1. Crie um projeto PostgreSQL no [Neon](https://neon.tech/) e copie a string de conexão. Prefira a URL com pooling oferecida pelo Neon.
-2. Crie uma conta [Cloudflare R2](https://developers.cloudflare.com/r2/) e um bucket privado. Crie credenciais S3 com acesso somente a esse bucket e anote o Account ID, nome do bucket, Access Key ID e Secret Access Key.
-3. No [Render](https://render.com/), conecte este repositório e crie um Blueprint usando `render.yaml`.
-4. No painel do serviço Render, preencha `DATABASE_URL`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` e `R2_SECRET_ACCESS_KEY`. O blueprint gera `SESSION_SECRET` automaticamente.
-5. Aguarde o deploy e abra a URL HTTPS fornecida pelo Render.
+Sirva `docs/` por HTTP em vez de abrir o HTML diretamente:
 
-Não publique nem envie as chaves do R2 ou a string do banco para o GitHub ou para o chat. Configure-as somente nos painéis dos provedores. O bucket deve permanecer privado; o backend verifica a conta antes de transmitir cada arquivo.
+```sh
+python -m http.server 8000 --directory docs
+```
 
-O deploy usa `npm ci` e `npm start`. Mantenha uma única instância do servidor: as sessões de Socket.IO e os rate limits usam memória local. O Neon suspende o banco ocioso no plano gratuito; a primeira requisição após a suspensão pode demorar mais.
+Depois abra `http://localhost:8000`. Os testes das utilidades de áudio e do armazenamento local podem ser executados com `npm test`.
 
-Fontes oficiais sobre limites: [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), [Render Free](https://render.com/docs/free), [Neon](https://neon.com/pricing) e [Cloudflare R2](https://developers.cloudflare.com/r2/pricing/).
-
-## Contas, chat e arquivos
-
-- Senhas são armazenadas com Argon2id; o navegador recebe apenas um cookie de sessão `HttpOnly`, `SameSite=Strict` e `Secure` em produção.
-- O servidor valida a origem das operações que alteram dados, limita tentativas de autenticação e valida os arquivos de áudio.
-- As faixas são privadas por conta. O limite é 50 MB por arquivo e 500 MB por conta.
-- A hospedagem gratuita limita a biblioteca a 8 GB compartilhados, para manter margem dentro da cota gratuita de armazenamento.
-- Mensagens do chat são texto simples e aparecem como conteúdo, nunca como HTML.
-- Os arquivos são guardados no bucket privado configurado por você; faça backup do PostgreSQL e do R2.
+Os arquivos em `server/` preservam uma possível versão futura com backend, mas não fazem parte do deploy estático do GitHub Pages.
